@@ -10,4 +10,9 @@ public class TaskInputUI : MonoBehaviour
     {
         TaskManager.Instance.SubmitTask(inputField.text);
     }
+
+    public void CloseTask()
+    {
+        TaskManager.Instance.CloseTask();
+    }
 }

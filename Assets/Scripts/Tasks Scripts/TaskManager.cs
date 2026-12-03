@@ -26,6 +26,12 @@ public class TaskManager : MonoBehaviour
     public PlayerController playerController;
     public OfficeTimeManager officeTimeManager;
 
+    [Header("Audio")]
+public AudioSource audioSource;
+public AudioClip taskStartSound;
+
+public AudioClip taskCompleteSound;
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -73,6 +79,11 @@ public class TaskManager : MonoBehaviour
 
         taskActive = true;
 
+        if (audioSource != null && taskStartSound != null)
+        {
+            audioSource.PlayOneShot(taskStartSound);
+        }
+
         if (feedbackText != null)
             feedbackText.text = "";
 
@@ -113,37 +124,37 @@ Cursor.visible = true;
         }
     }
 
-    private void CompleteTask()
-    {
-        taskActive = false;
-
-        MoneyManager.Instance.AddMoney(rewardMoney);
-        
-        lastCompletedHour =
-            officeTimeManager.GetCurrentHour();
-
-        UpdateMoneyUI();
-
-        if (taskInputField != null)
-            taskInputField.text = "";
-
-        if (taskPanel != null)
-            taskPanel.SetActive(false);
-
-        Time.timeScale = 1f;
-
-Cursor.visible = false;
-Cursor.lockState = CursorLockMode.Locked;
-
-if (playerController != null)
+private void CompleteTask()
 {
-    playerController.enabled = true;
-}
-
-
-        Debug.Log("TASK COMPLETED! Money earned: $" + rewardMoney);
+    if (audioSource != null && taskCompleteSound != null)
+    {
+        audioSource.PlayOneShot(taskCompleteSound);
     }
 
+    taskActive = false;
+
+    MoneyManager.Instance.AddMoney(rewardMoney);
+
+    lastCompletedHour = officeTimeManager.GetCurrentHour();
+
+    UpdateMoneyUI();
+
+    if (taskInputField != null)
+        taskInputField.text = "";
+
+    if (taskPanel != null)
+        taskPanel.SetActive(false);
+
+    Time.timeScale = 1f;
+
+    Cursor.visible = false;
+    Cursor.lockState = CursorLockMode.Locked;
+
+    if (playerController != null)
+        playerController.enabled = true;
+
+    Debug.Log("TASK COMPLETED! Money earned: $" + rewardMoney);
+}
     private void UpdateMoneyUI()
 {
     if (moneyText != null)
@@ -152,4 +163,30 @@ if (playerController != null)
             "Money: $" + MoneyManager.Instance.currentMoney;
     }
 }
+
+
+public void CloseTask()
+{
+    taskActive = false;
+
+    if (taskInputField != null)
+        taskInputField.text = "";
+
+    if (feedbackText != null)
+        feedbackText.text = "";
+
+    if (taskPanel != null)
+        taskPanel.SetActive(false);
+
+    Time.timeScale = 1f;
+
+    Cursor.visible = false;
+    Cursor.lockState = CursorLockMode.Locked;
+
+    if (playerController != null)
+        playerController.enabled = true;
+
+    Debug.Log("TASK CLOSED");
+}
+
 }
